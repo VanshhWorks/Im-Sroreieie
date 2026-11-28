@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Little Gift For You ❤️</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Trebuchet MS', sans-serif;
+  background: #ffeaf1;
+  overflow: hidden;
+  color: #713e5c;
+  touch-action: none;
+}
+
+#game {
+  width: 100vw;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#f8cce0, #fce9d8 55%, #b9e6c2);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hud {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 500px);
+  background: rgba(255,255,255,.78);
+  padding: 13px 20px;
+  border-radius: 25px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 5px 20px #b56c8a22;
+  z-index: 5;
+}
+
+.hud h2 {
+  font-size: 17px;
+  margin-bottom: 5px;
+}
+
+#counter {
+  font-size: 14px;
+}
+
+#dialogue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 460px);
+  padding: 17px 20px;
+  background: rgba(255,255,255,.91);
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 8px 25px #8e547522;
+  z-index: 5;
+  font-size: 14px;
+  line-height: 1.6;
+  display: none;
+}
+
+#controls {
+  position: absolute;
+  bottom: 30px;
+  left: 20px;
+  display: grid;
+  grid-template-columns: 48px 48px 48px;
+  grid-template-rows: 48px 48px;
+  gap: 5px;
+  z-index: 10;
+}
+
+.move {
+  border: none;
+  border-radius: 15px;
+  background: #fff9;
+  color: #a64d76;
+  font-size: 23px;
+  box-shadow: 0 3px 10px #71405c22;
+  touch-action: none;
+}
+
+.move:active {
+  background: #ffc5da;
+}
+
+.up { grid-column: 2; }
+.left { grid-column: 1; grid-row: 2; }
+.down { grid-column: 2; grid-row: 2; }
+.right { grid-column: 3; grid-row: 2; }
+
+#startScreen, #ending {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg,#f9c5dc,#fcebdc,#c6e9d0);
+  padding: 20px;
+}
+
+.panel {
+  width: min(100%, 420px);
+  padding: 35px 25px;
+  background: #ffffffd9;
+  border-radius: 30px;
+  text-align: center;
+  box-shadow: 0 15px 45px #a24b7222;
+  backdrop-filter: blur(12px);
+}
+
+.panel h1 {
+  font-size: clamp(28px,7vw,42px);
+  color: #c65b88;
+  margin: 15px 0;
+}
+
+.panel p {
+  line-height: 1.7;
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+.bigHeart {
+  font-size: 65px;
+  animation: heartbeat 1.2s infinite;
+}
+
+button.primary {
+  border: none;
+  background: #e77ca6;
+  color: white;
+  border-radius: 30px;
+  padding: 14px 30px;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 5px 15px #d65b8c44;
+}
+
+button.primary:hover {
+  background: #d95c90;
+}
+
+#ending {
+  display: none;
+}
+
+#letter {
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+#letterText {
+  white-space: pre-line;
+  text-align: left;
+  margin: 20px 0;
+}
+
+.particle {
+  position: absolute;
+  pointer-events: none;
+  animation: floatUp 3s linear forwards;
+  z-index: 30;
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0) scale(1); opacity: 1; }
+  to { transform: translateY(-120px) scale(.3); opacity: 0; }
+}
+
+@media(max-width:600px) {
+  .hud { top: 12px; }
+  #controls { bottom: 22px; left: 12px; }
+  #dialogue { bottom: 135px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<canvas id="scene"></canvas>
+
+<div class="hud">
+  <h2>🌸 A Little Gift For You 🌸</h2>
+  <div id="counter">❤️ Hearts: 0 / 5</div>
+</div>
+
+<div id="dialogue"></div>
+
+<div id="controls">
+  <button class="move up" data-dir="up">▲</button>
+  <button class="move left" data-dir="left">◀</button>
+  <button class="move down" data-dir="down">▼</button>
+  <button class="move right" data-dir="right">▶</button>
+</div>
+
+<div id="startScreen">
+  <div class="panel">
+    <div class="bigHeart">💗</div>
+    <h1>Im Sorrieiiee Rubuu</h1>
+    <p>
+      SMadezz This For Youzz<br>
+      Collect all five hearts to discover your surprise.
+    </p>
+    <button class="primary" onclick="startGame()">Enter My World ✨</button>
+    <p style="font-size:11px;margin-top:15px;margin-bottom:0">
+      Made with love ❤️
+    </p>
+  </div>
+</div>
+
+<div id="ending">
+  <div class="panel" id="letter">
+    <div class="bigHeart">💖</div>
+    <h1>You Found Them All!</h1>
+    <h3>Im Soririwei</h3>
+    <div id="letterText">
+      Im sorrieieie meh nahi bnara thaw
+      gifts sorrrieieiie plizz maafziess krdo
+      I loveee youzz soooo muchhhhh mwahhhhh
+    </div>
+    <button class="primary" onclick="location.reload()">Play Again 🌷</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+
+let W, H;
+let running = false;
+let hearts = 0;
+let collected = [];
+let keys = {};
+let messages = [
+  "A little heart, just for you. 💗",
+  "I hope this world makes you smile. 🌸",
+  "You make ordinary days special. ✨",
+  "A little surprise is waiting for you. 💕",
+  "You found the last heart! ❤️"
+];
+
+const player = {
+  x: 0,
+  y: 0,
+  size: 27,
+  speed: 3.3,
+  step: 0
+};
+
+let heartPositions = [];
+let flowers = [];
+let butterflies = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth * devicePixelRatio;
+  H = canvas.height = window.innerHeight * devicePixelRatio;
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+
+  W = innerWidth;
+  H = innerHeight;
+
+  player.x = Math.min(Math.max(player.x, 40), W-40);
+  player.y = Math.min(Math.max(player.y, 100), H-60);
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function random(min,max) {
+  return Math.random()*(max-min)+min;
+}
+
+function initWorld() {
+  player.x = W/2;
+  player.y = H/2;
+
+  heartPositions = [
+    {x:W*.2,y:H*.32},
+    {x:W*.77,y:H*.29},
+    {x:W*.25,y:H*.72},
+    {x:W*.76,y:H*.72},
+    {x:W*.5,y:H*.49}
+  ];
+
+  flowers = [];
+  for(let i=0;i<45;i++) {
+    flowers.push({
+      x:random(15,W-15),
+      y:random(100,H-20),
+      size:random(4,8),
+      color:["#ff8db7","#fff2a6","#d9a5ef","#ffffff"][Math.floor(random(0,4))]
+    });
+  }
+
+  butterflies = [];
+  for(let i=0;i<5;i++) {
+    butterflies.push({
+      x:random(0,W),
+      y:random(100,H),
+      phase:random(0,6.28),
+      speed:random(.5,1.2)
+    });
+  }
+}
+
+function startGame() {
+  document.getElementById("startScreen").style.display="none";
+  running=true;
+  initWorld();
+  requestAnimationFrame(loop);
+}
+
+function roundedRect(x,y,w,h,r,color) {
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fill();
+}
+
+function drawBackground() {
+  let sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#f7c9df");
+  sky.addColorStop(.55,"#fcebdc");
+  sky.addColorStop(1,"#a9dcb7");
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,H);
+
+  // Sun
+  ctx.fillStyle="#fff1c5";
+  ctx.beginPath();
+  ctx.arc(W*.8,H*.19,40,0,Math.PI*2);
+  ctx.fill();
+
+  // Distant hills
+  ctx.fillStyle="#b5dcae";
+  ctx.beginPath();
+  ctx.moveTo(0,H*.42);
+  ctx.quadraticCurveTo(W*.25,H*.25,W*.5,H*.43);
+  ctx.quadraticCurveTo(W*.75,H*.25,W,H*.42);
+  ctx.lineTo(W,H);
+  ctx.lineTo(0,H);
+  ctx.fill();
+
+  // Ground
+  ctx.fillStyle="#b4dfb2";
+  ctx.fillRect(0,H*.48,W,H*.52);
+
+  // Path
+  ctx.fillStyle="#e9cdb7";
+  ctx.beginPath();
+  ctx.ellipse(W*.5,H*.66,W*.2,H*.43,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Decorative path dots
+  ctx.fillStyle="#f8e7d5";
+  for(let i=0;i<10;i++) {
+    ctx.beginPath();
+    ctx.arc(W*.5+Math.sin(i)*25,H*.5+i*30,3,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  // Flowers
+  flowers.forEach(f=>{
+    ctx.fillStyle="#6eac72";
+    ctx.fillRect(f.x,f.y+4,2,10);
+    ctx.fillStyle=f.color;
+    ctx.beginPath();
+    ctx.arc(f.x,f.y,f.size,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  // Trees
+  for(let i=0;i<4;i++) {
+    let x=i%2===0?30+i*25:W-60-i*25;
+    let y=H*.44+(i%2)*55;
+    ctx.fillStyle="#8d644c";
+    ctx.fillRect(x,y,12,45);
+    ctx.fillStyle=i%2===0?"#b4d89f":"#e5b3ca";
+    ctx.beginPath();
+    ctx.arc(x+6,y-12,30,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawHeart(x,y,size) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(size/20,size/20);
+  ctx.fillStyle="#ef6197";
+  ctx.beginPath();
+  ctx.moveTo(0,8);
+  ctx.bezierCurveTo(-25,-8,-12,-25,0,-11);
+  ctx.bezierCurveTo(12,-25,25,-8,0,8);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPlayer() {
+  let bounce=Math.sin(player.step)*3;
+
+  // Shadow
+  ctx.fillStyle="#789c7144";
+  ctx.beginPath();
+  ctx.ellipse(player.x,player.y+19,18,7,0,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(player.x,player.y+bounce);
+
+  // Body
+  ctx.fillStyle="#f18db3";
+  ctx.beginPath();
+  ctx.ellipse(0,9,15,16,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Face
+  ctx.fillStyle="#ffe0bd";
+  ctx.beginPath();
+  ctx.arc(0,-10,14,0,Math.PI*2);
+  ctx.fill();
+
+  // Hair
+  ctx.fillStyle="#654535";
+  ctx.beginPath();
+  ctx.arc(0,-15,15,Math.PI,Math.PI*2);
+  ctx.fill();
+
+  // Hair sides
+  ctx.beginPath();
+  ctx.ellipse(-12,-7,5,12,0,0,Math.PI*2);
+  ctx.ellipse(12,-7,5,12,0,0,Math.PI*2);
+  ctx.fill();
+
+  // Eyes
+  ctx.fillStyle="#53383c";
+  ctx.beginPath();
+  ctx.arc(-5,-9,1.8,0,Math.PI*2);
+  ctx.arc(5,-9,1.8,0,Math.PI*2);
+  ctx.fill();
+
+  // Smile
+  ctx.strokeStyle="#bd6674";
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.arc(0,-4,4,0.2,Math.PI-.2);
+  ctx.stroke();
+
+  // Hair bow
+  ctx.fillStyle="#ffdf91";
+  ctx.beginPath();
+  ctx.arc(-9,-19,4,0,Math.PI*2);
+  ctx.arc(-15,-19,4,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawButterflies(time) {
+  butterflies.forEach(b=>{
+    let x=b.x+Math.sin(time*.001*b.speed+b.phase)*22;
+    let y=b.y+Math.cos(time*.001+b.phase)*12;
+    ctx.fillStyle="#fff3bd";
+    ctx.beginPath();
+    ctx.ellipse(x-4,y,5,3,0,0,Math.PI*2);
+    ctx.ellipse(x+4,y,5,3,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle="#ad7798";
+    ctx.fillRect(x-1,y-4,2,8);
+  });
+}
+
+function drawWorld(time) {
+  drawBackground();
+  drawButterflies(time);
+
+  heartPositions.forEach((p,i)=>{
+    if(collected.includes(i))return;
+    let float=Math.sin(time*.003+i)*5;
+    drawHeart(p.x,p.y+float,24);
+    ctx.fillStyle="#fff";
+    ctx.font="12px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("✦",p.x+15,p.y-12+float);
+  });
+
+  drawPlayer();
+}
+
+function update() {
+  let dx=0,dy=0;
+
+  if(keys.left)dx--;
+  if(keys.right)dx++;
+  if(keys.up)dy--;
+  if(keys.down)dy++;
+
+  if(dx!==0||dy!==0) {
+    let len=Math.hypot(dx,dy);
+    player.x+=dx/len*player.speed;
+    player.y+=dy/len*player.speed;
+    player.step+=.2;
+  }
+
+  player.x=Math.max(25,Math.min(W-25,player.x));
+  player.y=Math.max(110,Math.min(H-35,player.y));
+
+  heartPositions.forEach((p,i)=>{
+    if(collected.includes(i))return;
+    if(Math.hypot(player.x-p.x,player.y-p.y)<32) {
+      collected.push(i);
+      hearts++;
+      document.getElementById("counter").textContent=
+        "❤️ Hearts: "+hearts+" / 5";
+
+      showMessage(messages[i]);
+      burst(p.x,p.y);
+
+      if(hearts===5) {
+        setTimeout(()=>{
+          document.getElementById("ending").style.display="flex";
+          running=false;
+        },1200);
+      }
+    }
+  });
+}
+
+function showMessage(message) {
+  let d=document.getElementById("dialogue");
+  d.textContent=message;
+  d.style.display="block";
+  clearTimeout(window.messageTimer);
+  window.messageTimer=setTimeout(()=>d.style.display="none",2200);
+}
+
+function burst(x,y) {
+  for(let i=0;i<12;i++) {
+    let e=document.createElement("div");
+    e.className="particle";
+    e.textContent=["💗","✨","🌸"][i%3];
+    e.style.left=x+random(-25,25)+"px";
+    e.style.top=y+random(-20,20)+"px";
+    document.getElementById("game").appendChild(e);
+    setTimeout(()=>e.remove(),3000);
+  }
+}
+
+function loop(time) {
+  if(!running)return;
+  update();
+  drawWorld(time);
+  requestAnimationFrame(loop);
+}
+
+// Keyboard
+window.addEventListener("keydown",e=>{
+  let map={
+    ArrowLeft:"left",a:"left",
+    ArrowRight:"right",d:"right",
+    ArrowUp:"up",w:"up",
+    ArrowDown:"down",s:"down"
+  };
+  let key=map[e.key];
+  if(key) {
+    keys[key]=true;
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("keyup",e=>{
+  let map={
+    ArrowLeft:"left",a:"left",
+    ArrowRight:"right",d:"right",
+    ArrowUp:"up",w:"up",
+    ArrowDown:"down",s:"down"
+  };
+  if(map[e.key])keys[map[e.key]]=false;
+});
+
+// Touch controls
+document.querySelectorAll(".move").forEach(btn=>{
+  let dir=btn.dataset.dir;
+
+  btn.addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    keys[dir]=true;
+    btn.setPointerCapture(e.pointerId);
+  });
+
+  ["pointerup","pointercancel","lostpointercapture"].forEach(event=>{
+    btn.addEventListener(event,()=>{
+      keys[dir]=false;
+    });
+  });
+});
+
+</script>
+</body>
+</html>
